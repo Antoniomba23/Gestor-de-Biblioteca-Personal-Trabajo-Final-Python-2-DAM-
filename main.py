@@ -100,6 +100,17 @@ def run():
                 print("El título no puede estar vacío.")
                 continue
                 
+            # Comprobar si ya existe el libro para no repetir datos
+            existe = False
+            for libro in libros:
+                if libro.titulo.lower() == titulo.lower():
+                    existe = True
+                    break
+            
+            if existe:
+                print("¡Ese libro ya está en tu biblioteca! No se ha añadido.")
+                continue
+                
             autor = input("Autor: ").strip()
             
             # Control de error: Validar que el año es un número
@@ -209,6 +220,18 @@ def run():
                     # Alumno pide: Agregar la opción de guardarlo al CSV
                     guardar = input("\n¿Quieres añadir este libro a tu biblioteca? (s/n): ").strip().lower()
                     if guardar == "s":
+                        # Comprobar si ya existe el libro de la API para no repetir
+                        existe = False
+                        for libro in libros:
+                            # Ignoramos mayúsculas para comparar
+                            if libro.titulo.lower() == titulo_api.lower():
+                                existe = True
+                                break
+                                
+                        if existe:
+                            print("¡Ese libro ya está en tu biblioteca! No ha sido añadido.")
+                            continue
+                            
                         genero = input("Añade un género literario para guardarlo: ").strip()
                         
                         # Nos aseguramos de que el año viene en número para que no falle nuestro class Libro
