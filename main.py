@@ -31,7 +31,7 @@ def cargar_libros():
             datos = linea.split(",")
             titulo = datos[0]
             autor = datos[1]
-            anio = int(datos[2])
+            año = int(datos[2])
             genero = datos[3]
             
             if datos[4] == "True":
@@ -39,7 +39,7 @@ def cargar_libros():
             else:
                 leido = False
                 
-            libro = Libro(titulo, autor, anio, genero, leido)
+            libro = Libro(titulo, autor, año, genero, leido)
             libros.append(libro)
             
     except Exception as e:
@@ -55,7 +55,7 @@ def guardar_libros(libros):
         f = open(archivo, "w", encoding="utf-8")
         for libro in libros:
         # Escribimos los datos separados por comas
-            linea = libro.titulo + "," + libro.autor + "," + str(libro.anio) + "," + libro.genero + "," + str(libro.leido) + "\n"
+            linea = libro.titulo + "," + libro.autor + "," + str(libro.año) + "," + libro.genero + "," + str(libro.leido) + "\n"
             f.write(linea)
         f.close()
     except Exception as e:
@@ -64,7 +64,7 @@ def guardar_libros(libros):
 def mostrar_menu():
     """Muestra las opciones del programa en consola."""
     print("\n=== MI BIBLIOTECA ===")
-    print("1. Ver libros (Alfabéticamente)")
+    print("1. Ver libros")
     print("2. Añadir libro")
     print("3. Buscar libro")
     print("4. Marcar como leído")
@@ -87,12 +87,9 @@ def run():
         opcion = input("Elige una opción: ")
         
         if opcion == "1":
-            print("\nTus libros:")
-            # Ordenamos la lista alfabéticamente por título antes de mostrarla
-            libros.sort(key=lambda x: x.titulo.lower())
-            
+            print("\nMis libros:")
             for i in range(len(libros)):
-                print("[" + str(i+1) + "] " + str(libros[i]))
+                print(f"[{i+1}] {libros[i]}")
                 
         elif opcion == "2":
             titulo = input("Título: ").strip()
@@ -105,7 +102,6 @@ def run():
             for libro in libros:
                 if libro.titulo.lower() == titulo.lower():
                     existe = True
-                    break
             
             if existe:
                 print("¡Ese libro ya está en tu biblioteca! No se ha añadido.")
@@ -113,16 +109,16 @@ def run():
                 
             autor = input("Autor: ").strip()
             
-            # Control de error: Validar que el año es un número
+            # Validar que el año es un número
             try:
-                anio = int(input("Año: "))
+                año = int(input("Año: "))
             except ValueError:
                 print("Error: Tienes que introducir un número entero para el año.")
                 continue
                 
             genero = input("Género: ").strip()
             
-            nuevo_libro = Libro(titulo, autor, anio, genero)
+            nuevo_libro = Libro(titulo, autor, año, genero)
             libros.append(nuevo_libro)
             guardar_libros(libros)
             print("Libro guardado correctamente.")
@@ -132,7 +128,7 @@ def run():
             encontrados = False
             for libro in libros:
                 if busqueda in libro.titulo.lower() or busqueda in libro.autor.lower():
-                    print("- " + str(libro))
+                    print(f"- {libro}")
                     encontrados = True
             
             if not encontrados:
@@ -140,7 +136,7 @@ def run():
                     
         elif opcion == "4":
             for i in range(len(libros)):
-                print("[" + str(i+1) + "] " + str(libros[i]))
+                print(f"[{i+1}] {libros[i]}")
                 
             # Control de error: Validar el número introducido
             try:
@@ -156,9 +152,9 @@ def run():
             
         elif opcion == "5":
             for i in range(len(libros)):
-                print("[" + str(i+1) + "] " + str(libros[i]))
+                print(f"[{i+1}] {libros[i]}")
             
-            # Control de error: Validar el número introducido
+            # validar el número introducido
             try:
                 num = int(input("Número de libro a borrar: "))
                 if num < 1 or num > len(libros):
@@ -171,7 +167,7 @@ def run():
                 print("Error: Tienes que introducir un número válido.")
                 
         elif opcion == "6":
-            # Extra funcional: Ver Estadísticas
+            # Ver Estadísticas
             total = len(libros)
             leidos = 0
             
@@ -188,13 +184,13 @@ def run():
             print("--------------------")
             
         elif opcion == "7":
-            # Extra API: Buscar libro online para cubrir la Unidad 5
+            # Buscar libro online en OpenLibrary y añadirlo a la biblioteca
             busqueda = input("Dime el título del libro para buscar en Internet: ").strip()
             if busqueda == "":
                 print("El título no puede estar vacío.")
                 continue
             
-            print("Buscando en OpenLibrary... (espera unos segundos)")
+            print("Buscando en OpenLibrary...")
             try:
                 # Preparamos la URL (cambiando espacios a formato de web)
                 url = "https://openlibrary.org/search.json?q=" + urllib.parse.quote(busqueda) + "&limit=1"
@@ -209,38 +205,37 @@ def run():
                     libro_api = datos["docs"][0]
                     titulo_api = libro_api.get("title", "Desconocido")
                     autor_api = libro_api.get("author_name", ["Desconocido"])[0]
-                    anio_api = libro_api.get("first_publish_year", "Desconocido")
+                    año_api = libro_api.get("first_publish_year", "Desconocido")
                     
                     print("\n--- RESULTADO DE INTERNET ---")
                     print("Título original:", titulo_api)
                     print("Autor principal:", autor_api)
-                    print("Año de publicación:", anio_api)
+                    print("Año de publicación:", año_api)
                     print("-----------------------------")
                     
-                    # Alumno pide: Agregar la opción de guardarlo al CSV
+                    # Agregar la opción de guardar el libro al CSV
                     guardar = input("\n¿Quieres añadir este libro a tu biblioteca? (s/n): ").strip().lower()
                     if guardar == "s":
-                        # Comprobar si ya existe el libro de la API para no repetir
+                        # Comprobar si ya existe el libro de la API en la lista para no repetir
                         existe = False
                         for libro in libros:
                             # Ignoramos mayúsculas para comparar
                             if libro.titulo.lower() == titulo_api.lower():
                                 existe = True
-                                break
                                 
                         if existe:
-                            print("¡Ese libro ya está en tu biblioteca! No ha sido añadido.")
+                            print("Ese libro ya está en lu biblioteca No ha sido añadido.")
                             continue
                             
                         genero = input("Añade un género literario para guardarlo: ").strip()
                         
                         # Nos aseguramos de que el año viene en número para que no falle nuestro class Libro
                         try:
-                            anio_num = int(anio_api)
+                            año_num = int(año_api)
                         except ValueError:
-                            anio_num = 0  # Si la API no lo tiene, ponemos 0
+                            año_num = 0  # Si la API no lo tiene, ponemos 0
                             
-                        nuevo_libro_api = Libro(titulo_api, autor_api, anio_num, genero, False)
+                        nuevo_libro_api = Libro(titulo_api, autor_api, año_num, genero, False)
                         libros.append(nuevo_libro_api)
                         guardar_libros(libros)
                         print("¡Libro descargado de Internet y guardado exitosamente!")
