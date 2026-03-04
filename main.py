@@ -1,4 +1,7 @@
 import os
+import json
+import urllib.request
+import urllib.parse
 from libro import Libro
 
 archivo = "mis_libros.csv"
@@ -51,6 +54,7 @@ def guardar_libros(libros):
     try:
         f = open(archivo, "w", encoding="utf-8")
         for libro in libros:
+        # Escribimos los datos separados por comas
             linea = libro.titulo + "," + libro.autor + "," + str(libro.anio) + "," + libro.genero + "," + str(libro.leido) + "\n"
             f.write(linea)
         f.close()
@@ -66,7 +70,8 @@ def mostrar_menu():
     print("4. Marcar como leído")
     print("5. Borrar libro")
     print("6. Ver estadísticas")
-    print("7. Salir")
+    print("7. Buscar en Internet (API)")
+    print("8. Salir")
     print("=====================")
 
 def run():
@@ -172,6 +177,41 @@ def run():
             print("--------------------")
             
         elif opcion == "7":
+            # Extra API: Buscar libro online para cubrir la Unidad 5
+            busqueda = input("Dime el título del libro para buscar en Internet: ").strip()
+            if busqueda == "":
+                print("El título no puede estar vacío.")
+                continue
+            
+            print("Buscando en OpenLibrary... (espera unos segundos)")
+            try:
+                # Preparamos la URL (cambiando espacios a formato de web)
+                url = "https://openlibrary.org/search.json?q=" + urllib.parse.quote(busqueda) + "&limit=1"
+                
+                # Hacemos la petición HTTP a la API
+                respuesta = urllib.request.urlopen(url)
+                
+                # Transformamos la respuesta en texto JSON a Diccionarios de Python
+                datos = json.loads(respuesta.read())
+                
+                if datos["numFound"] > 0:
+                    libro_api = datos["docs"][0]
+                    titulo_api = libro_api.get("title", "Desconocido")
+                    autor_api = libro_api.get("author_name", ["Desconocido"])[0]
+                    anio_api = libro_api.get("first_publish_year", "Desconocido")
+                    
+                    print("\n--- RESULTADO DE INTERNET ---")
+                    print("Título original:", titulo_api)
+                    print("Autor principal:", autor_api)
+                    print("Año de publicación:", anio_api)
+                    print("-----------------------------")
+                else:
+                    print("No he encontrado nada en Internet con ese nombre.")
+                    
+            except Exception as e:
+                print("Error de conexión con la API:", e)
+                
+        elif opcion == "8":
             print("Adiós!")
             salir = True
             
