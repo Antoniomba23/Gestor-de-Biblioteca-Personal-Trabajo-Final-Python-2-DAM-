@@ -205,6 +205,23 @@ def run():
                     print("Autor principal:", autor_api)
                     print("Año de publicación:", anio_api)
                     print("-----------------------------")
+                    
+                    # Alumno pide: Agregar la opción de guardarlo al CSV
+                    guardar = input("\n¿Quieres añadir este libro a tu biblioteca? (s/n): ").strip().lower()
+                    if guardar == "s":
+                        genero = input("Añade un género literario para guardarlo: ").strip()
+                        
+                        # Nos aseguramos de que el año viene en número para que no falle nuestro class Libro
+                        try:
+                            anio_num = int(anio_api)
+                        except ValueError:
+                            anio_num = 0  # Si la API no lo tiene, ponemos 0
+                            
+                        nuevo_libro_api = Libro(titulo_api, autor_api, anio_num, genero, False)
+                        libros.append(nuevo_libro_api)
+                        guardar_libros(libros)
+                        print("¡Libro descargado de Internet y guardado exitosamente!")
+                        
                 else:
                     print("No he encontrado nada en Internet con ese nombre.")
                     
